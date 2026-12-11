@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- CHANGE THESE: Label, the llama-server path, -m model path, port, alias, log path. -->
+<!-- Load: launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.example.llama.plist -->
+<!-- Stop: launchctl bootout gui/$(id -u)/com.example.llama -->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key><string>com.example.llama</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/you/llama.cpp-1579b0254/bin/llama-server</string>
+        <string>-m</string><string>/Users/you/models/Qwen4-35B-A3B-UD-IQ2_S-00001-of-00002.gguf</string>
+        <string>--alias</string><string>qwen4-35b-a3b</string>
+        <string>--host</string><string>127.0.0.1</string>
+        <string>--port</string><string>9975</string>
+        <string>-c</string><string>262144</string>
+        <string>--cache-type-k</string><string>q8_0</string>
+        <string>--cache-type-v</string><string>q8_0</string>
+        <string>--spec-type</string><string>ngram-mod</string>
+        <string>-fa</string><string>on</string>
+        <string>--jinja</string>
+    </array>
+    <key>RunAtLoad</key><true/>
+    <key>KeepAlive</key><true/>
+    <key>StandardErrorPath</key><string>/tmp/llama-qwen4.log</string>
+</dict>
+</plist>

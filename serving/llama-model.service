@@ -1,0 +1,19 @@
+# One systemd unit per model. Copy to /etc/systemd/system/llama-<name>.service, one copy per model.
+# CHANGE THESE: Description, Conflicts=, User, the binary path, -m model path, --port, --alias, -t (physical cores), -c (context).
+# Conflicts= must list every other model unit on this machine, so starting one stops the others
+# and the board never tries to hold two models in RAM.
+# For LAN access add --api-key-file /etc/llama.key and bind the LAN address instead of 127.0.0.1.
+[Unit]
+Description=llama.cpp server (MODEL NAME, port 8080)
+After=network-online.target
+Conflicts=llama-other-model-a.service llama-other-model-b.service
+
+[Service]
+User=llama
+Environment=LD_LIBRARY_PATH=/opt/llama/lib
+ExecStart=/opt/llama/bin/llama-server -m /srv/models/MODEL-Q4_0.gguf --alias model-name --host 127.0.0.1 --port 8080 -t 4 -c 24576 -np 1 --metrics -fa on -ub 1024 --slot-save-path /srv/data/slots
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

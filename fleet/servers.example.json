@@ -1,0 +1,25 @@
+{
+  "_comment": "CHANGE THESE: hostIp, users, ports, unit names and paths. Hummin menubar (github.com/rennf93/hummin-menubar-macos, -linux) reads hostOrder and servers; each up/down/health is a shell command. Pi entries need a sudoers line: user ALL=(root) NOPASSWD: /usr/bin/systemctl start llama-*, /usr/bin/systemctl stop llama-*",
+  "hostOrder": ["Mac", "GPU box", "Pi 1"],
+  "servers": [
+    {
+      "id": "mac-qwen4", "label": "Qwen4 35B-A3B", "host": "Mac", "port": 9975,
+      "up": "launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.example.llama.plist; launchctl kickstart gui/$(id -u)/com.example.llama",
+      "down": "launchctl bootout gui/$(id -u)/com.example.llama; true",
+      "health": "curl -sf -m 2 http://127.0.0.1:9975/health >/dev/null"
+    },
+    {
+      "id": "gpu-qwen4", "label": "Qwen4 35B-A3B (GPU)", "host": "GPU box", "hostIp": "192.0.2.20", "port": 9975,
+      "mutexGroup": "gpu", "warm": true,
+      "up": "ssh -o BatchMode=yes user@192.0.2.20 'pgrep -x llama-server >/dev/null || (setsid nohup ~/pack/serving/fleet-serve.sh qwen4 > ~/qwen4.log 2>&1 < /dev/null &)'",
+      "down": "ssh -o BatchMode=yes user@192.0.2.20 'pkill -x llama-server; true'",
+      "health": "curl -sf -m 2 http://192.0.2.20:9975/health >/dev/null"
+    },
+    {
+      "id": "pi1-model", "label": "Qwen3.8 9B Q4_0", "host": "Pi 1", "hostIp": "192.0.2.31", "port": 8080,
+      "up": "ssh -o BatchMode=yes user@192.0.2.31 'sudo systemctl start llama-model'",
+      "down": "ssh -o BatchMode=yes user@192.0.2.31 'sudo systemctl stop llama-model'",
+      "health": "curl -sf -m 2 http://192.0.2.31:8080/health >/dev/null"
+    }
+  ]
+}
